@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "167884960728",
+    "project_id": "abaacademy-e458f",
+    "storage_bucket": "abaacademy-e458f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:167884960728:android:086ceccd723940e71db8ad",
+        "android_client_info": {
+          "package_name": "com.example.aba_academy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAca_TVscjbq7XBBDS4wZ8eMnX5Z2MpMo8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,107 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasUserData() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // DIQQAT: ADMIN roli tekshiruvi O'CHIRILGAN (2026-09-02) — ilova endi
+    // `users/{uid}` hujjatini talab qilmaydi, shuning uchun qoidalar ham
+    // faqat "tizimga kirgan bo'lsin" deb tekshiradi.
+    //
+    // Tekshiruvni QAYTARISH uchun: quyidagi `return isAuthenticated();`
+    // qatorini o'chirib, izohga olingan shartni tiklang va rules'ni qayta
+    // deploy qiling (`firebase deploy --only firestore:rules`).
+    function isActiveAdmin() {
+      return isAuthenticated();
+      // return isAuthenticated() &&
+      //        hasUserData() &&
+      //        getUserData().role == "ADMIN" &&
+      //        getUserData().isActive == true;
+    }
+
+    // Users collection.
+    // `role` va `isActive` maydonlarini klientdan o'zgartirib bo'lmaydi.
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+                       request.auth.uid == userId &&
+                       !request.resource.data.keys().hasAny(['role', 'isActive']);
+      allow update: if isActiveAdmin() &&
+                       request.resource.data.role == resource.data.role &&
+                       request.resource.data.isActive == resource.data.isActive;
+    }
+
+    // Domain collections: faqat faol adminlar uchun.
+    match /lessons/{lessonId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /teachers/{teacherId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /students/{studentId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /rooms/{roomId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /teacherLessonAssignments/{assignmentId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /studentLessonPackages/{packageId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    // `sessionStudents` sub-collection ham shu qoidaga kiradi.
+    match /sessions/{sessionId} {
+      allow read, write: if isActiveAdmin();
+
+      match /{subCollection=**} {
+        allow read, write: if isActiveAdmin();
+      }
+    }
+
+    // Collection group so'rovi uchun alohida qoida shart:
+    // to'lov kutayotganlar ro'yxati barcha mashg'ulotlarning
+    // `sessionStudents` hujjatlarini birdan o'qiydi.
+    match /{path=**}/sessionStudents/{sessionStudentId} {
+      allow read: if isActiveAdmin();
+    }
+
+    match /studentPayments/{paymentId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /teacherPayments/{paymentId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    // Kalendar sozlamalari (settings/calendar) va avtomatika qulfi
+    // (settings/automation).
+    match /settings/{settingId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    // Audit log: adminlar o'qiy va yozishi mumkin, lekin o'zgartira/o'chira olmaydi.
+    match /auditLogs/{logId} {
+      allow read, create: if isActiveAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

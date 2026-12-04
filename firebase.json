@@ -1,0 +1,79 @@
+{
+  "firestore": [
+    {
+      "database": "default",
+      "rules": "firestore.rules",
+      "indexes": "firestore.indexes.json"
+    }
+  ],
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run build"
+      ]
+    }
+  ],
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "functions": {
+      "port": 5001
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "ui": {
+      "enabled": true,
+      "port": 4000
+    },
+    "singleProjectMode": true
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "abaacademy-e458f",
+          "appId": "1:167884960728:android:086ceccd723940e71db8ad",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "abaacademy-e458f",
+          "appId": "1:167884960728:ios:87993c615e5be8f31db8ad",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "macos": {
+        "default": {
+          "projectId": "abaacademy-e458f",
+          "appId": "1:167884960728:ios:87993c615e5be8f31db8ad",
+          "uploadDebugSymbols": false,
+          "fileOutput": "macos/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "abaacademy-e458f",
+          "configurations": {
+            "android": "1:167884960728:android:086ceccd723940e71db8ad",
+            "ios": "1:167884960728:ios:87993c615e5be8f31db8ad",
+            "macos": "1:167884960728:ios:87993c615e5be8f31db8ad",
+            "web": "1:167884960728:web:731fc465597350e81db8ad",
+            "windows": "1:167884960728:web:967ab5ea3b37940d1db8ad"
+          }
+        }
+      }
+    }
+  }
+}
